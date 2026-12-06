@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Intelligence Database // 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+
+    /* ================= LOADING ================= */
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+
+      background: #000;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .loaderText {
+      color: #28ff5c;
+      font-size: 25px;
+      letter-spacing: 7px;
+      animation: flicker 1s infinite;
+    }
+
+    .loaderBar {
+      width: 250px;
+      height: 3px;
+      background: #222;
+      margin-top: 20px;
+    }
+
+    .loaderBar div {
+      width: 0;
+      height: 100%;
+      background: #28ff5c;
+      animation: load 3s forwards;
+    }
+
+    @keyframes load {
+      to {
+        width: 100%;
+      }
+    }
+
+    @keyframes flicker {
+
+      0%,
+      18%,
+      22%,
+      63%,
+      64%,
+      65%,
+      100% {
+        opacity: 1;
+      }
+
+      20%,
+      62% {
+        opacity: .2;
+      }
+    }
+
+
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #020403;
+      color: #b9ffc8;
+      overflow-x: hidden;
+    }
+
+    body:before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .08;
+      background: repeating-linear-gradient(0deg, transparent 0 2px, #39ff6a 3px 4px);
+    }
+
+    body:after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 10%, rgba(0, 255, 70, .12), transparent 35%), radial-gradient(circle at 90% 70%, rgba(255, 0, 40, .08), transparent 30%);
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* LOGIN */
+    #login {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at center, rgba(0, 255, 70, .12), transparent 35%), #010201;
+    }
+
+    .login-box {
+      width: min(430px, 94vw);
+      border: 1px solid #28ff5c;
+      padding: 34px;
+      background: rgba(0, 10, 4, .94);
+      box-shadow: 0 0 35px rgba(0, 255, 70, .2), inset 0 0 25px rgba(0, 255, 70, .04);
+      position: relative;
+    }
+
+    .login-box:before,
+    .login-box:after {
+      content: "";
+      position: absolute;
+      width: 35px;
+      height: 35px;
+      border-color: #ff1838;
+    }
+
+    .login-box:before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid;
+      border-left: 2px solid;
+    }
+
+    .login-box:after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid;
+      border-right: 2px solid;
+    }
+
+    .login-logo {
+      text-align: center;
+      color: #ff2947;
+      font-weight: 900;
+      letter-spacing: 4px;
+      font-size: 28px;
+      text-shadow: 0 0 14px #ff1838;
+    }
+
+    .login-sub {
+      text-align: center;
+      margin: 10px 0 28px;
+      color: #65ff89;
+      letter-spacing: 2px;
+      font-size: 12px;
+    }
+
+    .field {
+      margin: 14px 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: #55ff7a;
+      letter-spacing: 2px;
+      margin-bottom: 7px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      background: #020703;
+      border: 1px solid #1c8e39;
+      color: #9dffb3;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #3cff69;
+      box-shadow: 0 0 10px rgba(0, 255, 70, .18);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ff2343;
+      background: #160308;
+      color: #ff526b;
+      cursor: pointer;
+      font-weight: bold;
+      letter-spacing: 3px;
+      margin-top: 10px;
+      box-shadow: 0 0 18px rgba(255, 0, 40, .13);
+    }
+
+    .login-btn:hover {
+      background: #28050c;
+      box-shadow: 0 0 25px rgba(255, 0, 40, .3);
+    }
+
+    .error {
+      height: 18px;
+      color: #ff3c57;
+      text-align: center;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .demo-note {
+      text-align: center;
+      color: #477e54;
+      font-size: 10px;
+      margin-top: 18px;
+    }
+
+    /* APP */
+    #app {
+      display: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid #155a29;
+      background: rgba(1, 5, 2, .94);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav {
+      max-width: 1400px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      gap: 20px;
+    }
+
+    .brand {
+      color: #55ff78;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .brand span {
+      color: #ff2747;
+    }
+
+    .navlinks {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .navlinks a,
+    .logout {
+      border: 1px solid #174f27;
+      padding: 8px 11px;
+      font-size: 11px;
+      color: #72ff91;
+      cursor: pointer;
+      background: #031008;
+    }
+
+    .navlinks a:hover,
+    .logout:hover {
+      border-color: #37ff66;
+      color: #fff;
+    }
+
+    .status {
+      font-size: 10px;
+      color: #50ff73;
+      white-space: nowrap;
+    }
+
+    .status i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #42ff67;
+      border-radius: 50%;
+      box-shadow: 0 0 9px #42ff67;
+      margin-right: 6px;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: auto;
+      padding: 0 22px 50px;
+    }
+
+    .hero {
+      min-height: 470px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      position: relative;
+      padding: 70px 10px;
+    }
+
+    .hero:before {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border: 1px solid rgba(58, 255, 105, .18);
+      border-radius: 50%;
+      box-shadow: 0 0 80px rgba(0, 255, 70, .08);
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        transform: scale(1.08);
+        opacity: .5;
+      }
+    }
+
+    .kicker {
+      color: #ff2343;
+      font: 700 11px monospace;
+      letter-spacing: 4px;
+      margin-bottom: 15px;
+    }
+
+    .hero h1 {
+      font-size: clamp(42px, 8vw, 100px);
+      line-height: .9;
+      color: #c6ffd1;
+      text-shadow: 0 0 22px rgba(55, 255, 100, .4);
+      letter-spacing: -4px;
+    }
+
+    .hero h1 span {
+      color: #42ff69;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 25px auto;
+      color: #69aa76;
+      line-height: 1.7;
+    }
+
+    .enter {
+      display: inline-block;
+      border: 1px solid #3cff68;
+      padding: 13px 25px;
+      color: #55ff78;
+      background: #031108;
+      box-shadow: 0 0 20px rgba(0, 255, 70, .12);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    .section {
+      padding: 45px 0;
+      scroll-margin-top: 80px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #164f25;
+      padding-bottom: 13px;
+      margin-bottom: 20px;
+    }
+
+    .section-title h2 {
+      font-size: 22px;
+      color: #e2ffe7;
+      letter-spacing: 2px;
+    }
+
+    .section-title span {
+      font: 10px monospace;
+      color: #43e966;
+    }
+
+    /* responsive two-column areas */
+    .dual {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid #154b24;
+      background: linear-gradient(145deg, rgba(5, 17, 8, .9), rgba(1, 5, 2, .96));
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .panel h3 {
+      color: #62ff82;
+      font-size: 13px;
+      letter-spacing: 2px;
+      margin-bottom: 15px;
+    }
+
+    @media(max-width:800px) {
+      .dual {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:520px) {
+      main {
+        padding: 0 12px 35px;
+      }
+
+      .nav {
+        padding: 11px 12px;
+      }
+
+      .navlinks {
+        display: none;
+      }
+
+      .status {
+        margin-left: auto;
+      }
+
+      .hero {
+        min-height: 410px;
+        padding: 50px 5px;
+      }
+
+      .hero h1 {
+        letter-spacing: -2px;
+      }
+
+      .section {
+        padding: 30px 0;
+      }
+    }
+
+    /* TOOL CARDS */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .tool {
+      position: relative;
+      border: 1px solid #17582b;
+      padding: 18px;
+      background: #020803;
+      min-height: 190px;
+      overflow: hidden;
+    }
+
+    .tool:after {
+      content: "01";
+      position: absolute;
+      right: 10px;
+      top: 7px;
+      color: #0d3b1c;
+      font: bold 48px monospace;
+    }
+
+    .tool:nth-child(2):after {
+      content: "02";
+    }
+
+    .tool:nth-child(3):after {
+      content: "03";
+    }
+
+    .tool:nth-child(4):after {
+      content: "04";
+    }
+
+    .tool:nth-child(5):after {
+      content: "05";
+    }
+
+    .tool:hover {
+      border-color: #42ff69;
+      transform: translateY(-3px);
+      box-shadow: 0 0 18px rgba(0, 255, 70, .12);
+    }
+
+    .icon-art {
+      width: 58px;
+      height: 58px;
+      border: 1px solid #2eff61;
+      display: grid;
+      place-items: center;
+      margin-bottom: 15px;
+      background: #031108;
+    }
+
+    .icon-art svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .tool h3 {
+      font-size: 15px;
+      color: #d4ffdc;
+      margin-bottom: 7px;
+    }
+
+    .tool p {
+      font-size: 10px;
+      color: #60986b;
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      border: 1px solid #194d28;
+      padding: 4px 6px;
+      font: 9px monospace;
+      color: #4dfb70;
+    }
+
+    @media(max-width:1100px) {
+      .tool-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media(max-width:650px) {
+      .tool-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width:430px) {
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* AI */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ai-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid #164d26;
+      padding: 14px;
+      background: #020703;
+    }
+
+    .ai-no {
+      font: bold 20px monospace;
+      color: #ff2343;
+      width: 35px;
+    }
+
+    .ai-card h4 {
+      font-size: 13px;
+      color: #caffd4;
+    }
+
+    .ai-card p {
+      font-size: 10px;
+      color: #60986b;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .lock {
+      margin-left: auto;
+      color: #ff2846;
+    }
+
+    @media(max-width:620px) {
+      .ai-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* AGENTS */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .agent {
+      border: 1px solid #194f2a;
+      padding: 17px;
+      background: #020703;
+      cursor: pointer;
+    }
+
+    .agent:hover {
+      border-color: #ff2444;
+      box-shadow: 0 0 18px rgba(255, 0, 40, .1);
+    }
+
+    .agent .num {
+      font: 10px monospace;
+      color: #ff2847;
+    }
+
+    .agent h3 {
+      font-size: 14px;
+      margin: 9px 0;
+      color: #d8ffe0;
+    }
+
+    .agent p {
+      font-size: 10px;
+      color: #679f72;
+    }
+
+    .agent-tag {
+      display: inline-block;
+      margin-top: 12px;
+      color: #42ff69;
+      font: 9px monospace;
+      border: 1px solid #194f2a;
+      padding: 4px;
+    }
+
+    @media(max-width:1000px) {
+      .agent-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:520px) {
+      .agent-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* GENERATED CYBER VISUALS */
+    .visual {
+      min-height: 330px;
+      border: 1px solid #164d27;
+      background: #010602;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual svg {
+      width: 100%;
+      height: 100%;
+      min-height: 330px;
+      display: block;
+    }
+
+    .scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #43ff6c;
+      box-shadow: 0 0 12px #43ff6c;
+      opacity: .25;
+      animation: scan 4s linear infinite;
+    }
+
+    @keyframes scan {
+      from {
+        top: 0;
+      }
+
+      to {
+        top: 100%;
+      }
+    }
+
+    /* FACT CHECK */
+    .fact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .fact {
+      border: 1px solid #153f22;
+      padding: 17px;
+      background: #020703;
+    }
+
+    .fact h3 {
+      color: #ff2a49;
+      margin-bottom: 12px;
+    }
+
+    .fact.reality h3 {
+      color: #4fff74;
+    }
+
+    .fact li {
+      list-style: none;
+      padding: 9px 0;
+      border-bottom: 1px dashed #164824;
+      color: #77aa80;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media(max-width:700px) {
+      .fact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ARCHIVE */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .case {
+      border: 1px solid #57202a;
+      background: #080204;
+      padding: 18px;
+      min-height: 180px;
+    }
+
+    .case .case-img {
+      height: auto;
+      margin-bottom: 14px;
+      border: 1px solid #4d1a24;
+      overflow: hidden;
+      background: #100308;
+    }
+
+    .case-img svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .case h3 {
+      color: #ff536a;
+      font-size: 14px;
+    }
+
+    .case p {
+      color: #9b6870;
+      font-size: 10px;
+      line-height: 1.5;
+      margin-top: 7px;
+    }
+
+    @media(max-width:850px) {
+      .archive-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width:520px) {
+      .archive-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* TERMINAL */
+    .terminal {
+      border: 1px solid #17562a;
+      background: #010301;
+      padding: 16px;
+      font: 11px/1.8 monospace;
+      color: #53ff75;
+      min-height: 170px;
+      overflow: auto;
+    }
+
+    .terminal .dim {
+      color: #326b3e;
+    }
+
+    .prompt {
+      color: #ff2948;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid #164b26;
+    }
+
+    .data {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    .data th,
+    .data td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #113a1e;
+      font-size: 10px;
+    }
+
+    .data th {
+      color: #4cff70;
+      background: #031008;
+    }
+
+    .data td {
+      color: #6fa87a;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid #123d1e;
+      padding: 25px 0;
+      color: #376842;
+      font: 10px monospace;
+      text-align: center;
+    }
+
+    /* MODAL */
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      display: none;
+      place-items: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: min(520px, 95vw);
+      border: 1px solid #3cff68;
+      background: #020803;
+      padding: 25px;
+      box-shadow: 0 0 35px rgba(0, 255, 70, .2);
+    }
+
+    .modal-box h2 {
+      color: #55ff78;
+      margin-bottom: 10px
+    }
+
+    .modal-box p {
+      color: #70a67a;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .close {
+      margin-top: 18px;
+      border: 1px solid #ff2947;
+      background: #110206;
+      color: #ff5b6e;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- LOADING -->
+  <div id="loading">
+
+    <div class="loaderText">
+      LOADING...
+    </div>
+
+    <div class="loaderBar">
+      <div></div>
+    </div>
+
+  </div>
+
+  <div id="login">
+    <div class="login-box">
+      <div class="login-logo">CYBER NEXUS</div>
+      <div class="login-sub">AUTHORIZED ACCESS // DIGITAL INTELLIGENCE LAB</div>
+      <div class="field"><label>USERNAME</label><input id="user" autocomplete="off" placeholder="Enter username"></div>
+      <div class="field"><label>PASSWORD</label><input id="pass" type="password" placeholder="Enter password"></div>
+      <button class="login-btn" onclick="login()">ENTER DATABASE</button>
+      <div id="err" class="error"></div>
+      <div class="demo-note">INTERFACE • CLIENT-SIDE LOGIN</div>
+    </div>
+  </div>
+
+  <div id="app">
+    <header>
+      <div class="nav">
+        <div class="brand">SUPPORTED <span>//</span> SYSTEM</div>
+        <div class="navlinks">
+          <a href="#tools">TOOLS</a>
+          <a href="#ai">SECRET AI</a>
+          <a href="#agents">AGENTS</a>
+          <a href="#network">NETWORK</a>
+          <a href="#reality">REALITY</a>
+          <a href="#archive">ARCHIVE</a>
+        </div>
+        <div class="status"><i></i>ONLINE</div>
+        <button class="logout" onclick="logout()">LOGOUT</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="kicker">CYBER INTELLIGENCE DATABASE // 2026</div>
+          <h1>SUPPORTED CYBER<br><span>TOOLS & AI</span></h1>
+          <p>Explore security research tools, emerging AI systems, autonomous agents and digital-world intelligence
+            through a fictional cyber laboratory interface.</p>
+          <a class="enter" href="#tools">ENTER DATABASE ↓</a>
+        </div>
+      </section>
+
+      <section class="section" id="tools">
+        <div class="section-title">
+          <h2>TOP 5 HACKING TOOLS</h2><span>SECURITY RESEARCH / DEFENSIVE USE</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool">
+            <div class="icon-art"><svg viewBox="0 0 50 50">
+                <circle cx="25" cy="25" r="19" fill="none" stroke="#43ff69" />
+                <path d="M10 25h30M25 10v30M15 15l20 20M35 15L15 35" stroke="#43ff69" fill="none" />
+              </svg></div>
+            <h3>NMAP</h3>
+            <p>NETWORK DISCOVERY & SECURITY SCANNING</p><span class="badge">RECON</span> <span
+              class="badge">SCANNING</span>
+          </div>
+          <div class="tool">
+            <div class="icon-art"><svg viewBox="0 0 50 50">
+                <path d="M25 5l19 10v20L25 45 6 35V15z" fill="none" stroke="#43ff69" />
+                <path d="M16 25l6 6 13-14" fill="none" stroke="#43ff69" stroke-width="3" />
+              </svg></div>
+            <h3>KALI LINUX</h3>
+            <p>ADVANCED PENETRATION TESTING PLATFORM</p><span class="badge">PENTEST</span> <span
+              class="badge">SECURITY</span>
+          </div>
+          <div class="tool">
+            <div class="icon-art"><svg viewBox="0 0 50 50">
+                <path d="M8 35L20 12l9 15 6-8 7 16z" fill="none" stroke="#43ff69" />
+                <circle cx="20" cy="12" r="3" fill="#ff2947" />
+                <circle cx="35" cy="19" r="3" fill="#ff2947" />
+              </svg></div>
+            <h3>METASPLOIT</h3>
+            <p>EXPLOIT DEVELOPMENT & SECURITY RESEARCH FRAMEWORK</p><span class="badge">RESEARCH</span>
+          </div>
+          <div class="tool">
+            <div class="icon-art"><svg viewBox="0 0 50 50">
+                <path d="M25 5v40M7 15l36 20M43 15L7 35" stroke="#43ff69" />
+                <circle cx="25" cy="25" r="7" fill="none" stroke="#43ff69" />
+              </svg></div>
+            <h3>AIRCRACK-NG</h3>
+            <p>WIRELESS NETWORK AUDITING & SECURITY TESTING</p><span class="badge">WIRELESS</span>
+          </div>
+          <div class="tool">
+            <div class="icon-art"><svg viewBox="0 0 50 50">
+                <rect x="7" y="9" width="36" height="32" rx="2" fill="none" stroke="#43ff69" />
+                <path d="M7 18h36M13 25h24M13 32h15" stroke="#43ff69" />
+              </svg></div>
+            <h3>BURP SUITE</h3>
+            <p>WEB APPLICATION SECURITY TESTING & PROXY RESEARCH</p><span class="badge">WEB</span> <span
+              class="badge">PROXY</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="ai">
+        <div class="section-title">
+          <h2>TOP 10 SECRET AI</h2><span>AI DISCOVERY INDEX</span>
+        </div>
+        <div class="dual">
+          <div class="panel">
+            <h3>AI INTELLIGENCE INDEX</h3>
+            <div class="ai-grid">
+              <div class="ai-card">
+                <div class="ai-no">01</div>
+                <div>
+                  <h4>HUGGING FACE</h4>
+                  <p>Run powerful AI models in your browser instantly.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">02</div>
+                <div>
+                  <h4>PERPLEXITY AI</h4>
+                  <p>AI-powered search engine with research-focused answers.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">03</div>
+                <div>
+                  <h4>YOU.COM</h4>
+                  <p>AI search and productivity tools in one interface.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">04</div>
+                <div>
+                  <h4>SYNTHESIA</h4>
+                  <p>Create AI-generated videos from text and scripts.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">05</div>
+                <div>
+                  <h4>KAIBER</h4>
+                  <p>Create visual presentations and creative media with AI.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">06</div>
+                <div>
+                  <h4>RECLAIM AI</h4>
+                  <p>AI-assisted scheduling and time optimization.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">07</div>
+                <div>
+                  <h4>TOME</h4>
+                  <p>Turn ideas into structured visual narratives.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">08</div>
+                <div>
+                  <h4>PIXAI</h4>
+                  <p>Explore AI-assisted art and image creation.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">09</div>
+                <div>
+                  <h4>BEEHIIV AI</h4>
+                  <p>AI assistance for newsletter and content workflows.</p>
+                </div><span class="lock">▣</span>
+              </div>
+              <div class="ai-card">
+                <div class="ai-no">10</div>
+                <div>
+                  <h4>NOISEE AI</h4>
+                  <p>AI tools for reducing unwanted audio and video noise.</p>
+                </div><span class="lock">▣</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>AI SYSTEM VISUAL // LIVE SIMULATION</h3>
+            <div class="visual">
+              <div class="scan"></div>
+              <svg viewBox="0 0 600 420">
+                <defs>
+                  <filter id="g">
+                    <feGaussianBlur stdDeviation="4" result="b" />
+                    <feMerge>
+                      <feMergeNode in="b" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g stroke="#174e28" fill="none">
+                  <circle cx="300" cy="210" r="145" />
+                  <circle cx="300" cy="210" r="105" />
+                  <circle cx="300" cy="210" r="55" />
+                  <path d="M80 90L520 330M520 90L80 330M300 25V395M45 210H555" />
+                </g>
+                <g fill="#45ff6c" filter="url(#g)">
+                  <circle cx="300" cy="210" r="13" />
+                  <circle cx="130" cy="110" r="7" />
+                  <circle cx="470" cy="115" r="7" />
+                  <circle cx="125" cy="315" r="7" />
+                  <circle cx="480" cy="310" r="7" />
+                </g>
+                <g stroke="#3fff68" opacity=".7">
+                  <path d="M130 110L300 210L470 115M125 315L300 210L480 310" />
+                </g>
+                <text x="300" y="205" text-anchor="middle" fill="#baffc7" font-family="monospace" font-size="14">AI
+                  CORE</text>
+                <text x="300" y="225" text-anchor="middle" fill="#4bff70" font-family="monospace" font-size="9">SYSTEM
+                  ONLINE</text>
+              </svg>
+            </div>
+            <div class="terminal" style="margin-top:14px">
+              <div><span class="prompt">root@nexus:~$</span> initialize_ai_matrix</div>
+              <div>[OK] 10 AI channels indexed</div>
+              <div>[OK] knowledge graph synchronized</div>
+              <div>[OK] visual intelligence layer online</div>
+              <div class="dim">monitoring public information only...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section"></div>
+
+      <section class="section" id="agents">
+        <div class="section-title">
+          <h2>AI AGENT MATRIX</h2><span>8 AGENTS / LAB INDEX</span>
+        </div>
+        <div class="agent-grid">
+          <div class="agent"
+            onclick="showModal('Emergent AI','AI-assisted application building and workflow experimentation.')"><span
+              class="num">AGENT 01</span>
+            <h3>EMERGENT AI</h3>
+            <p>APP BUILDER / AGENT</p><span class="agent-tag">APP BUILDER</span>
+          </div>
+          <div class="agent"
+            onclick="showModal('DeepSeek Harness','A coding-oriented agent concept for research and development workflows.')">
+            <span class="num">AGENT 02</span>
+            <h3>DEEPSEEK HARNESS</h3>
+            <p>CODING / AGENT</p><span class="agent-tag">CODING</span>
+          </div>
+          <div class="agent"
+            onclick="showModal('Antigravity','Autonomous-style agent concept for experimental digital workflows.')">
+            <span class="num">AGENT 03</span>
+            <h3>ANTIGRAVITY</h3>
+            <p>AUTONOMOUS / AGENT</p><span class="agent-tag">AUTONOMOUS</span>
+          </div>
+          <div class="agent" onclick="showModal('Claude Code','AI-assisted terminal and coding workflow concept.')">
+            <span class="num">AGENT 04</span>
+            <h3>CLAUDE CODE</h3>
+            <p>TERMINAL / CODING</p><span class="agent-tag">TERMINAL</span>
+          </div>
+          <div class="agent" onclick="showModal('Cursor','AI-assisted coding editor and development environment.')">
+            <span class="num">AGENT 05</span>
+            <h3>CURSOR</h3>
+            <p>EDITOR / IDE</p><span class="agent-tag">EDITOR</span>
+          </div>
+          <div class="agent" onclick="showModal('Windsurf','AI-assisted developer environment concept.')"><span
+              class="num">AGENT 06</span>
+            <h3>WINDSURF</h3>
+            <p>IDE / AGENT</p><span class="agent-tag">IDE</span>
+          </div>
+          <div class="agent" onclick="showModal('Devin 2.5','Autonomous software engineering agent concept.')"><span
+              class="num">AGENT 07</span>
+            <h3>DEVIN 2.5</h3>
+            <p>AUTONOMOUS / CODING</p><span class="agent-tag">AUTONOMOUS</span>
+          </div>
+          <div class="agent"
+            onclick="showModal('Replit Agent','AI-assisted development and deployment workflow concept.')"><span
+              class="num">AGENT 08</span>
+            <h3>REPLIT AGENT</h3>
+            <p>DEPLOY / AGENT</p><span class="agent-tag">DEPLOY</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="network">
+        <div class="section-title">
+          <h2>RED TEAM NETWORK // VISUAL</h2><span>FICTIONAL NETWORK SIMULATION</span>
+        </div>
+        <div class="dual">
+          <div class="visual">
+            <div class="scan"></div>
+            <svg viewBox="0 0 700 430">
+              <g stroke="#2d9e4b" opacity=".55">
+                <path d="M90 90L250 190L390 90L570 160L470 330L250 300L90 90" />
+                <path d="M250 190L250 300M390 90L470 330M90 90L570 160" />
+              </g>
+              <g fill="#ff2947">
+                <circle cx="90" cy="90" r="9" />
+                <circle cx="390" cy="90" r="9" />
+                <circle cx="570" cy="160" r="9" />
+              </g>
+              <g fill="#42ff69">
+                <circle cx="250" cy="190" r="11" />
+                <circle cx="470" cy="330" r="8" />
+                <circle cx="250" cy="300" r="8" />
+              </g>
+              <g fill="#8cff9f" font-family="monospace" font-size="11">
+                <text x="62" y="75">NODE_01</text><text x="225" y="175">CORE</text><text x="365" y="75">NODE_03</text>
+                <text x="535" y="145">NODE_04</text><text x="445" y="350">NODE_05</text><text x="220"
+                  y="325">NODE_06</text>
+              </g>
+            </svg>
+          </div>
+          <div class="panel">
+            <h3>SYSTEM PULSE</h3>
+            <div class="terminal">
+              <div><span class="prompt">nexus@network:~$</span> status</div>
+              <div>NETWORK STATUS ........ ONLINE</div>
+              <div>ACTIVE NODES .......... 06</div>
+              <div>AI CHANNELS ........... 10</div>
+              <div>AGENTS ................ 08</div>
+              <div>SECURITY LAYER ........ ACTIVE</div>
+              <br>
+              <div class="dim">[VISUALIZATION ONLY]</div>
+              <div class="dim">No real systems are connected.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="reality">
+        <div class="section-title">
+          <h2>DARK WEB: FACT CHECK</h2><span>MYTH VS REALITY</span>
+        </div>
+        <div class="fact-grid">
+          <div class="fact">
+            <h3>MYTHS</h3>
+            <ul>
+              <li>It represents a huge portion of the internet.</li>
+              <li>Everything associated with it is illegal.</li>
+              <li>Simply visiting automatically makes an action illegal.</li>
+              <li>Users are completely anonymous.</li>
+              <li>“Red rooms” are established fact.</li>
+            </ul>
+          </div>
+          <div class="fact reality">
+            <h3>REALITY</h3>
+            <ul>
+              <li>It is a relatively small part of the broader internet.</li>
+              <li>It has mixed uses, including legitimate and illegal activity.</li>
+              <li>Legality depends on the activity and jurisdiction.</li>
+              <li>Privacy technology does not guarantee total anonymity.</li>
+              <li>There is no reliable evidence establishing “red rooms” as commonly claimed.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="archive">
+        <div class="section-title">
+          <h2>THESE IS REALITY OF DARK WEB</h2><span>STORY DATABASE / FICTION</span>
+        </div>
+        <div class="archive-grid">
+          <div class="case">
+            <div class="case-img">
+              <img src="Screenshot 1.png" alt="image of Buying and Selling Stolen Data"
+                style="height: 300px; width: auto;">
+            </div>
+            <h3>CASE 001 // Buying and Selling Stolen Data</h3>
+            <p>Stolen personal information, passwords, bank details, and login credentials may be traded on illegal
+              marketplaces.</p>
+            <p>Risks: Identity theft, account takeovers, and financial fraud.</p>
+          </div>
+          <div class="case">
+            <div class="case-img">
+              <img src="Screenshot 2.png" alt="image of malware and ransomware" style="height: 323px; width: auto;">
+            </div>
+            <h3>CASE 002 // Malware and Ransomware</h3>
+            <p>Some criminals distribute or sell malicious software designed to steal information, lock files, or damage
+              computer systems.</p>
+            <p>Risks: Data loss, financial damage, and compromised devices.</p>
+          </div>
+          <div class="case">
+            <div class="case-img">
+              <img src="Screenshot 3.png" alt="image of Credit Card and Banking Fraud"
+                style="height:auto; width: 400px;">
+            </div>
+            <h3>CASE 003 // Credit Card and Banking Fraud</h3>
+            <p>Criminals may trade stolen credit card details and banking credentials or use them to make unauthorized
+              transactions.</p>
+            <p>Risks: Unauthorized payments, financial losses, and identity theft.</p>
+          </div>
+          <div class="case">
+            <div class="case-img">
+              <img src="Screenshot 4.png" alt="image of Credit Card and Banking Fraud"
+                style="height:auto; width: 400px;">
+            </div>
+            <h3>CASE 004 // Illegal Drug Trafficking</h3>
+            <p>Some hidden marketplaces are used to buy and sell prohibited drugs illegally.</p>
+            <p>Risks: Serious health consequences, scams, and legal penalties.</p>
+          </div>
+          <div class="case">
+            <div class="case-img">
+              <img src="Screenshot 5.png" alt="image of Hacking Services and Cyberattacks"
+                style="height:auto; width: 420px;">
+            </div>
+            <h3>CASE 005 // Hacking Services and Cyberattacks</h3>
+            <p>Some criminals offer illegal services intended to attack websites, access accounts without permission, or
+              compromise computer networks.</p>
+            <p>Risks: Privacy violations, disrupted services, stolen information, and criminal prosecution.</p>
+          </div>
+          <div class="case">
+            <div class="case-img">
+              <img src="Screenshot 6.png" alt="image of Fake Documents and Identity Fraud"
+                style="height:auto; width: 400px;">
+            </div>
+            <h3>CASE 006 // Fake Documents and Identity Fraud</h3>
+            <p>Illegal marketplaces may offer forged documents, fake credentials, or stolen identities for fraudulent
+              purposes.</p>
+            <p>Risks: Identity theft, financial fraud, and legal consequences.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>UNEXPLAINED FILES</h2><span>ARCHIVE INDEX</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <tr>
+              <th>FILE</th>
+              <th>CLASS</th>
+              <th>STATUS</th>
+              <th>ORIGIN</th>
+            </tr>
+            <tr>
+              <td>NX-001</td>
+              <td>ANOMALY</td>
+              <td>OPEN</td>
+              <td>UNKNOWN</td>
+            </tr>
+            <tr>
+              <td>NX-014</td>
+              <td>SIGNAL</td>
+              <td>MONITORING</td>
+              <td>ARCHIVE</td>
+            </tr>
+            <tr>
+              <td>NX-027</td>
+              <td>VISUAL</td>
+              <td>UNVERIFIED</td>
+              <td>FIELD LOG</td>
+            </tr>
+            <tr>
+              <td>NX-031</td>
+              <td>NETWORK</td>
+              <td>SIMULATED</td>
+              <td>LAB</td>
+            </tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>SYSTEM TERMINAL</h2><span>LOCAL SIMULATION</span>
+        </div>
+        <div class="terminal">
+          <div><span class="prompt">root@nexus:~$</span> boot_sequence</div>
+          <div>[OK] CYBER INTELLIGENCE DATABASE</div>
+          <div>[OK] AI DISCOVERY INDEX</div>
+          <div>[OK] AGENT MATRIX</div>
+          <div>[OK] NETWORK VISUALIZER</div>
+          <div>[OK] FACT CHECK MODULE</div>
+          <div>[OK] FICTIONAL ARCHIVE</div>
+          <div class="dim">------------------------------------------</div>
+          <div>ACCESS LEVEL: DEMO / EDUCATIONAL</div>
+          <div>TIME: <span id="clock">--:--:--</span></div>
+          <div class="dim">ETHICS FIRST • AUTHORIZED SECURITY TESTING ONLY</div>
+        </div>
+      </section>
+
+      <footer>
+        CYBER NEXUS // DIGITAL LAB — EDUCATIONAL RESEARCH • ETHICS FIRST • AUTHORIZED SECURITY TESTING ONLY<br>
+        FICTIONAL ARCHIVE CONTENT IS FOR ENTERTAINMENT AND DESIGN DEMONSTRATION.
+      </footer>
+    </main>
+  </div>
+
+  <div id="modal">
+    <div class="modal-box">
+      <h2 id="modalTitle"></h2>
+      <p id="modalText"></p>
+      <button class="close" onclick="closeModal()">CLOSE</button>
+    </div>
+  </div>
+
+  <script>
+
+    /* ================= LOADING ================= */
+    window.addEventListener(
+      "load",
+      function () {
+        setTimeout(function () {
+          document.getElementById(
+            "loading"
+          ).style.display = "none";
+        }, 3200);
+      });
+
+    function login() {
+      const u = document.getElementById('user').value.trim();
+      const p = document.getElementById('pass').value;
+      const e = document.getElementById('err');
+      if (u === 'sanjeet' && p === 'wild cyber') {
+        sessionStorage.setItem('nexusLogin', '1');
+        openApp();
+      } else {
+        e.textContent = 'ACCESS DENIED // INVALID CREDENTIALS';
+      }
+    }
+    function openApp() {
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+    }
+    function logout() {
+      sessionStorage.removeItem('nexusLogin');
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login').style.display = 'grid';
+      document.getElementById('user').value = '';
+      document.getElementById('pass').value = '';
+    }
+    if (sessionStorage.getItem('nexusLogin') === '1') openApp();
+    function showModal(t, p) {
+      document.getElementById('modalTitle').textContent = t;
+      document.getElementById('modalText').textContent = p;
+      document.getElementById('modal').style.display = 'grid';
+    }
+    function closeModal() { document.getElementById('modal').style.display = 'none' }
+    document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal() });
+    function updateClock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString() }
+    setInterval(updateClock, 1000); updateClock();
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.getElementById('login').style.display !== 'none') login() });
+  </script>
+</body>
+
+</html>
